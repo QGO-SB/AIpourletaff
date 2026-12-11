@@ -86,7 +86,6 @@ import androidx.compose.ui.unit.dp
 import fr.suivicolis.data.Carrier
 import fr.suivicolis.data.Parcel
 import fr.suivicolis.data.ParcelStatus
-import fr.suivicolis.sources.SmsScanner
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -481,7 +480,7 @@ private fun DetailScreen(vm: MainViewModel, id: String, snackbar: SnackbarHostSt
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Supprimer ce colis ?") },
-            text = { Text("Il ne sera plus suivi ni ré-importé depuis vos e-mails ou SMS.") },
+            text = { Text("Il ne sera plus suivi ni ré-importé depuis vos e-mails.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -511,14 +510,9 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
     val hasPassword = remember { s.emailPassword.isNotBlank() }
     var host by remember { mutableStateOf(s.imapHost) }
     var days by remember { mutableStateOf(s.scanDays.toString()) }
-    var sms by remember { mutableStateOf(s.smsEnabled && SmsScanner.hasPermission(ctx)) }
     var laPoste by remember { mutableStateOf(s.laPosteKey) }
     var seventeen by remember { mutableStateOf(s.seventeenKey) }
     var interval by remember { mutableIntStateOf(s.intervalMinutes) }
-
-    val smsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
-        sms = res[Manifest.permission.READ_SMS] == true
-    }
 
     Scaffold(
         topBar = {
@@ -582,23 +576,14 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
 
             HorizontalDivider()
 
-            // --- SMS
-            Text("💬 SMS des transporteurs", style = MaterialTheme.typography.titleMedium)
-            SwitchRow("Détecter les numéros de suivi dans mes SMS", sms) { on ->
-                if (on && !SmsScanner.hasPermission(ctx)) {
-                    smsPermission.launch(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS))
-                } else {
-                    sms = on
-                }
-            }
-            if (!SmsScanner.hasPermission(ctx)) {
-                Text(
-                    "Si Android refuse l'accès aux SMS (appli installée hors Play Store) : Paramètres → Applis → " +
-                        "Suivi Colis → ⋮ → « Autoriser les paramètres restreints », puis réessayez.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // --- SMS (Play Protect bloque l'installation des applis hors Play Store qui lisent les SMS)
+            Text("💬 Colis reçus par SMS", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Dans votre appli de messages, appuyez longuement sur le SMS du transporteur → Partager → " +
+                    "Suivi Colis : le numéro de suivi est ajouté automatiquement.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             HorizontalDivider()
 
@@ -634,7 +619,7 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                 onClick = {
                     vm.saveSettings(
                         emailEnabled, email, password, host, days.toIntOrNull() ?: 30,
-                        sms, laPoste, seventeen, interval,
+                        laPoste, seventeen, interval,
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),

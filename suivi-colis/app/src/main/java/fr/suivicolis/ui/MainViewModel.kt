@@ -133,7 +133,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         password: String,
         host: String,
         days: Int,
-        sms: Boolean,
         laPosteKey: String,
         seventeenKey: String,
         interval: Int,
@@ -144,7 +143,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (password.isNotBlank()) settings.emailPassword = password
         settings.imapHost = host
         settings.scanDays = days
-        settings.smsEnabled = sms
         settings.laPosteKey = laPosteKey
         settings.seventeenKey = seventeenKey
         val intervalChanged = interval != settings.intervalMinutes

@@ -78,10 +78,6 @@ class Settings(context: Context) {
         get() = prefs.getInt("scan_days", 30)
         set(v) = prefs.edit().putInt("scan_days", v.coerceIn(1, 365)).apply()
 
-    var smsEnabled: Boolean
-        get() = prefs.getBoolean("sms_enabled", false)
-        set(v) = prefs.edit().putBoolean("sms_enabled", v).apply()
-
     var laPosteKey: String
         get() = secret("laposte_key")
         set(v) = setSecret("laposte_key", v)
@@ -106,10 +102,6 @@ class Settings(context: Context) {
     var imapAccountScanned: String
         get() = prefs.getString("imap_account_scanned", "").orEmpty()
         set(v) = prefs.edit().putString("imap_account_scanned", v).apply()
-
-    var lastSmsScan: Long
-        get() = prefs.getLong("last_sms_scan", 0)
-        set(v) = prefs.edit().putLong("last_sms_scan", v).apply()
 
     var lastSync: Long
         get() = prefs.getLong("last_sync", 0)

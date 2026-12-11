@@ -28,7 +28,6 @@ import fr.suivicolis.data.ParcelStatus
 import fr.suivicolis.data.Settings
 import fr.suivicolis.detect.TrackingExtractor
 import fr.suivicolis.sources.EmailScanner
-import fr.suivicolis.sources.SmsScanner
 import fr.suivicolis.tracking.LaPosteTracker
 import fr.suivicolis.tracking.SeventeenTracker
 import fr.suivicolis.tracking.TrackResult
@@ -54,7 +53,7 @@ object Notifier {
         )
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_NEW, "Nouveaux colis détectés", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Colis trouvés automatiquement dans vos e-mails ou SMS"
+                description = "Colis trouvés automatiquement dans vos e-mails"
             }
         )
     }
@@ -145,20 +144,13 @@ object SyncEngine {
         val errors = ArrayList<String>()
         var newCount = 0
 
-        // 1. Récupération des colis commandés (e-mails, SMS)
+        // 1. Récupération des colis commandés (e-mails)
         val discovered = ArrayList<Parcel>()
         if (settings.emailConfigured) {
             try {
                 discovered += EmailScanner(settings).scan()
             } catch (e: Exception) {
                 errors += "E-mail : ${e.message}"
-            }
-        }
-        if (settings.smsEnabled) {
-            try {
-                discovered += SmsScanner.scan(context, settings)
-            } catch (e: Exception) {
-                errors += "SMS : ${e.message}"
             }
         }
         val added = discovered.filter { ParcelRepository.addIfNew(it) }

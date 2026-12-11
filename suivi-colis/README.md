@@ -18,12 +18,15 @@ L'APK est compilé par GitHub Actions à chaque modification de `suivi-colis/` e
 | Source | Fonctionnement |
 | --- | --- |
 | **E-mails** (Gmail ou tout serveur IMAP) | Analyse les e-mails d'expédition (Amazon, Vinted, Cdiscount, Zalando, AliExpress, transporteurs…) et en extrait les numéros de suivi ou les liens de suivi. |
-| **SMS** (optionnel) | Détecte les numéros dans les SMS des transporteurs (Chronopost, Colissimo, DPD, Mondial Relay…), y compris en temps réel à la réception. |
-| **Partage** | Dans n'importe quelle appli : *Partager* → *Suivi Colis* sur un e-mail, un SMS ou une page. |
+| **Partage** | Dans n'importe quelle appli : *Partager* → *Suivi Colis* sur un e-mail, un SMS de transporteur ou une page. |
 | **Manuel** | Bouton **+** pour saisir un numéro. |
 
 Transporteurs reconnus : La Poste / Colissimo, Chronopost, UPS, DHL, FedEx/TNT, DPD, GLS, Mondial Relay,
 Colis Privé, Relais Colis, Amazon Logistics, Cainiao/AliExpress, plus tous ceux couverts par 17TRACK.
+
+> L'appli ne demande volontairement pas l'accès aux SMS : Google Play Protect bloque l'installation
+> hors Play Store des applis qui le demandent (« Appli bloquée pour protéger votre appareil »).
+> Pour un SMS de transporteur, utilisez *Partager → Suivi Colis*.
 
 ## Configuration (écran ⚙️ Réglages)
 
@@ -72,7 +75,7 @@ cd suivi-colis
 
 Structure :
 - `detect/TrackingExtractor.kt` — repérage des numéros de suivi (formats, libellés, liens)
-- `sources/` — analyse des e-mails (IMAP) et des SMS
+- `sources/` — analyse des e-mails (IMAP)
 - `tracking/Trackers.kt` — clients des API La Poste et 17TRACK
 - `work/Sync.kt` — synchro périodique (WorkManager) et notifications
 - `ui/` — interface Jetpack Compose
