@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Face avant -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,50 L76,40 L76,66 L54,77 Z" />
+    <!-- Face gauche -->
+    <path android:fillColor="#FFE4DCFF" android:pathData="M54,50 L32,40 L32,66 L54,77 Z" />
+    <!-- Dessus -->
+    <path android:fillColor="#FFF3EFFF" android:pathData="M32,40 L54,30 L76,40 L54,50 Z" />
+    <!-- Ruban -->
+    <path android:fillColor="#FFFFB300" android:pathData="M42,35.5 L64,45.5 L64,52 L60,54 L60,47.3 L38,37.3 Z" />
+</vector>
