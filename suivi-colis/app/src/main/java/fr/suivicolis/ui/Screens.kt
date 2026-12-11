@@ -593,7 +593,7 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                 value = seventeen, onValueChange = { seventeen = it.trim() },
                 label = { Text("Clé 17TRACK (tous transporteurs)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = { runCatching { uri.openUri("https://api.17track.net/fr/admin/settings") } }) {
+            TextButton(onClick = { runCatching { uri.openUri("https://api.17track.net/fr") } }) {
                 Text("Obtenir une clé 17TRACK")
             }
             OutlinedTextField(
