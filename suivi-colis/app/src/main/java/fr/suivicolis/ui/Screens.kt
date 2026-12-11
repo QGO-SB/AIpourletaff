@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -590,6 +591,14 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
                     sms = on
                 }
             }
+            if (!SmsScanner.hasPermission(ctx)) {
+                Text(
+                    "Si Android refuse l'accès aux SMS (appli installée hors Play Store) : Paramètres → Applis → " +
+                        "Suivi Colis → ⋮ → « Autoriser les paramètres restreints », puis réessayez.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
 
             HorizontalDivider()
 
@@ -614,7 +623,7 @@ private fun SettingsScreen(vm: MainViewModel, snackbar: SnackbarHostState) {
 
             // --- Fréquence
             Text("⏱️ Fréquence de vérification", style = MaterialTheme.typography.titleMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(15 to "15 min", 30 to "30 min", 60 to "1 h", 180 to "3 h", 360 to "6 h").forEach { (m, l) ->
                     FilterChip(selected = interval == m, onClick = { interval = m }, label = { Text(l) })
                 }

@@ -104,6 +104,25 @@ object Notifier {
         post(context, CHANNEL_UPDATES, p.id.hashCode(), "$emoji${p.status.label} · ${p.label}", text.ifBlank { p.status.label }, p)
     }
 
+    fun manyNewParcels(context: Context, parcels: List<Parcel>) {
+        if (!canNotify(context)) return
+        val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val pi = PendingIntent.getActivity(context, 0x5151, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val text = parcels.take(6).joinToString("\n") { it.label } + if (parcels.size > 6) "\n…" else ""
+        val n = NotificationCompat.Builder(context, CHANNEL_NEW)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("${parcels.size} colis détectés")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(0x5151, n)
+        } catch (_: SecurityException) {
+        }
+    }
+
     fun newParcel(context: Context, p: Parcel) {
         val what = p.number?.let { "${p.carrier.displayName} · $it" } ?: "Suivi via le lien du marchand"
         post(context, CHANNEL_NEW, p.id.hashCode() xor 0x5a5a, "Nouveau colis détecté", "${p.label}\n$what", p)
@@ -142,12 +161,10 @@ object SyncEngine {
                 errors += "SMS : ${e.message}"
             }
         }
-        for (p in discovered) {
-            if (ParcelRepository.addIfNew(p)) {
-                newCount++
-                Notifier.newParcel(context, p)
-            }
-        }
+        val added = discovered.filter { ParcelRepository.addIfNew(it) }
+        newCount = added.size
+        // Au-delà de 3 nouveaux colis (première analyse de la boîte mail), une seule notification récapitulative
+        if (added.size <= 3) added.forEach { Notifier.newParcel(context, it) } else Notifier.manyNewParcels(context, added)
 
         // 2. Mise à jour du suivi
         var updated = 0
@@ -158,7 +175,8 @@ object SyncEngine {
         for (p in toRefresh) {
             val res = refresh(context, settings, p)
             if (res.changed) updated++
-            res.error?.let { if (it !in errors) errors += it }
+            val err = res.error
+            if (err != null && err !in errors) errors.add(err)
             delay(250)
         }
         settings.lastSync = System.currentTimeMillis()
@@ -241,7 +259,11 @@ object SyncEngine {
                 deliveredAt = if (status.finished) current.deliveredAt ?: checkedAt else null,
             )
             ParcelRepository.update(updated)
-            if (changed && notify && (newest != null || status != ParcelStatus.UNKNOWN)) {
+            // Premier suivi d'un colis importé (ex. vieux e-mails) : on ne notifie que si l'événement est récent,
+            // pour éviter une rafale de « Livré » sur des colis reçus il y a des semaines.
+            val firstCheck = current.lastChecked == null
+            val recent = newest != null && newest.time > checkedAt - 24 * 3600 * 1000L
+            if (changed && notify && (newest != null || status != ParcelStatus.UNKNOWN) && (!firstCheck || recent)) {
                 Notifier.statusChanged(context, updated)
             }
             RefreshResult(changed, null)
