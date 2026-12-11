@@ -24,7 +24,7 @@ object TrackingExtractor {
     private val KEYWORDS = Regex(
         """(?i)(num[ée]ro\s+de\s+(?:suivi|colis|tracking|l[ée]ttre\s+de\s+transport|transport|exp[ée]dition|envoi)""" +
             """|n[°ºo]\.?\s*(?:de\s+)?(?:suivi|colis|tracking|d'?exp[ée]dition|envoi)""" +
-            """|code\s+(?:de\s+)?suivi|r[ée]f[ée]rence\s+(?:de\s+|du\s+)?(?:suivi|colis)""" +
+            """|(?:colis|envoi|exp[ée]dition)\s+n[°ºo]\.?|code\s+(?:de\s+)?suivi|r[ée]f[ée]rence\s+(?:de\s+|du\s+)?(?:suivi|colis)""" +
             """|suivi\s+(?:de\s+(?:votre\s+)?)?(?:colis|commande|envoi)\s*(?:n[°ºo]\.?)?""" +
             """|lettre\s+de\s+transport|tracking\s*(?:number|no\.?|n[°º]|id|code|#)|track(?:ing)?\s*:|suivi\s*:""" +
             """|sendungsnummer|n[úu]mero\s+de\s+seguimiento|numero\s+di\s+tracciamento|parcel\s*(?:number|no\.?|id))"""
